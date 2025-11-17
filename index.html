@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes" />
+<title>Retail Clouds — Professional Billing</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root { --primary:#0b5ed7; --accent:#0d6efd; --bg:#f3f6fb; }
+* { box-sizing:border-box; font-family:Inter,system-ui,sans-serif; }
+body { margin:0; background:var(--bg); color:#162042; }
+header {
+  background:linear-gradient(90deg,#0b5ed7,#0a58ca);
+  color:white; padding:10px 15px;
+  display:flex; align-items:center; gap:12px; position:relative;
+}
+header h1 { margin:0; font-size:18px; font-weight:600; text-align:center; flex:1; }
+.logout-btn {
+  position:absolute; right:30px; top:33px; background:#fff;
+  color:#0b5ed7; font-weight:700; padding:3px 15px; border-radius:7px; cursor:pointer;
+}
+.container {
+  display:flex; gap:20px; max-width:1800px; margin:22px auto; padding:0 8px;
+  flex-wrap: nowrap;
+  overflow-x: hidden;
+}
+nav {
+  width:220px; background:#fff; border-radius:12px;
+  box-shadow:0 6px 18px rgba(11,78,175,0.08); padding:14px;
+  flex-shrink: 0;
+}
+main {
+  flex:1; min-width:0;
+}
+nav button {
+  width:100%; display:flex; align-items:center; gap:10px;
+  padding:10px; border-radius:8px; border:none;
+  background:transparent; cursor:pointer; color:#0f172a; font-weight:600;
+  white-space: nowrap;
+}
+nav button.active {
+  background:linear-gradient(90deg,#0d6efd,#0b5ed7); color:white;
+}
+.logo-preview {
+  height:42px; object-fit:contain; border-radius:6px;
+}
+.card {
+  background:#fff; border-radius:12px; padding:16px;
+  box-shadow:0 6px 18px rgba(11,78,175,0.08); margin-bottom:18px; max-width:none;
+}
+input[type="text"], input[type="number"], select {
+  padding:10px; border-radius:8px; border:1px solid #e6eef8; min-width:0; width:100%;
+}
+.btn {
+  background:var(--accent); color:white; padding:10px 14px;
+  border:none; border-radius:8px; cursor:pointer; font-weight:600;
+}
+.btn.ghost {
+  background:transparent; color:var(--accent);
+  border:1px solid rgba(13,110,253,0.12);
+}
+.btn.active {
+  background:var(--primary)!important; color:#fff!important;
+}
+.alert-msg {
+  color:#e53e3e; padding:3px 0 0 6px; font-size:15px; display:inline-block;
+}
+table {
+  width:100%; border-collapse:collapse; margin-top:12px; table-layout:auto;
+}
+th, td {
+  padding:9px; border-bottom:1px solid #eef3fb; text-align:left; font-size:14px;
+}
+th {
+  color:var(--muted); font-weight:600;
+}
+.right { text-align:right; }
+.amount-cell { text-align:right; }
+.small-muted { font-size:13px; color:#6b7280; text-align:center; }
+.total-amount-row td { text-align:right !important; border-top:2px solid #b0cdf6; }
+#invoiceModal {
+  display:none; position:fixed; inset:0;
+  align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.14); z-index:100;
+}
+#invoiceModalContent {
+  width:93vw; max-width:410px; background:#fff; border-radius:12px;
+  padding:18px 12px 14px 12px; box-shadow:0 6px 24px rgba(11,78,175,0.12);
+  position:relative;
+}
+#invoiceModalContent button.close {
+  position:absolute; top:11px; right:13px; background:none; border:none;
+  font-size:21px; cursor:pointer; color:#0b5ed7;
+}
+#itemModal {
+  display:none; position:fixed; inset:0;
+  align-items:center; justify-content:center; background:rgba(2,6,23,0.45);
+  z-index:80;
+}
+#itemModal > div {
+  width:96vw; max-width:420px; background:white; border-radius:12px;
+  padding:16px; box-shadow:0 6px 18px rgba(11,78,175,0.08);
+}
+@media (max-width: 900px) {
+  .container {
+    flex-direction: column;
+    max-width: 100vw;
+    padding-bottom: 40px;
+    gap: 0;
+  }
+  nav {
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 0 10px 0;
+    overflow-x: auto;
+    margin-bottom: 12px;
+  }
+  nav button {
+    width: 32.33%;
+    min-width: 110px;
+    max-width: 100vw;
+    box-sizing: border-box;
+    margin: 0 3px 3px 0;
+  }
+  .logo-preview { height: 29px; }
+  main { padding: 0; }
+  .card { border-radius: 0; margin: 0 0 8px 0; padding: 12px 4px; max-width: 100vw; }
+  table, th, td { font-size: 13px; }
+  th, td { padding: 7px; }
+  .logout-btn { top: 47px; right: 20px; }
+}
+@media (max-width: 510px) {
+  header { padding: 10px 3px; }
+  .container { padding: 0; }
+  nav { padding: 0 0 8px 0; }
+  .card { padding: 9px 2px; }
+}
+#loginPage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: var(--bg);
+  z-index: 120;
+}
+.login-card {
+  background: white;
+  max-width: 95vw;
+  width: 370px;
+  padding: 42px 32px 32px 32px;
+  border-radius: 18px;
+  box-shadow: 0 10px 38px 0 rgba(70,94,170,0.13);
+}
+.login-card .logo {
+  display: block;
+  margin: 14px auto 16px auto;
+  height: 130px;
+  max-width: 190%;
+  object-fit: contain;
+  transform: rotate(360deg);
+}
+.login-card h2 {
+  text-align: center;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+.login-card label {
+  font-weight: 500;
+  font-size: 15px;
+  margin: 14px 0 3px 4px;
+}
+.login-card input[type='text'],
+.login-card input[type='password'] {
+  width: 100%;
+  display: block;
+  padding: 11px 10px;
+  border-radius: 7px;
+  border: 1px solid #dddce4;
+  font-size: 15px;
+  background: #f6f8fb;
+  margin-bottom: 6px;
+}
+.login-card button[type='submit'] {
+  width: 100%;
+  margin-top: 22px;
+  padding: 11px 0;
+  font-size: 16px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+}
+#loginMsg { min-height:20px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div id="loginPage">
+  <form class="login-card" id="loginForm" onsubmit="return login(event);">
+    <img src="retail_clouds.png" class="logo" alt="Retail Clouds" />
+    <h2>Login</h2>
+    <label for="customerId">Customer ID</label>
+    <input id="customerId" type="text" autocomplete="off" placeholder="Customer ID" required />
+    <label for="userId">User ID</label>
+    <input id="userId" type="text" autocomplete="off" placeholder="User ID" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="off" placeholder="Password" required />
+    <button type="submit">Login</button>
+    <div id="loginMsg"></div>
+  </form>
+</div>
+<div id="appContent" style="display:none;">
+  <header>
+    <img id="topLogo" src="" alt="" class="logo-preview" style="display:none" />
+    <h1>Retail Clouds — Professional Billing System</h1>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+    <div id="topTime" style="margin-left:auto;color:#dbeafe;font-size:13px;margin-bottom:20px;"></div>
+  </header>
+  <div class="container" >
+    <nav class="card">
+      <button id="navItems" class="active" onclick="show('items')">📦 Items</button>
+      <button id="navBilling" onclick="show('billing')">🧾 Billing</button>
+      <button id="navSummary" onclick="show('summary')">📈 Summary</button>
+      <hr style="margin:10px 0;border:none;border-top:1px solid #eef3fb" />
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <label class="small-muted">Upload Company Logo</label>
+        <input type="file" id="logoUpload" accept="image/*" onchange="saveLogo(event)" />
+        <button class="btn ghost" onclick="clearLogo()">Clear Logo</button>
+      </div>
+    </nav>
+    <main>
+      <section id="items" class="card"></section>
+      <section id="billing" class="card" style="display:none"></section>
+      <section id="summary" class="card" style="display:none">
+        <h2 style="margin:0; text-align:center;">Bills Summary</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 16px;margin-bottom:8px;align-items:center;justify-content:center;">
+          <div class="small-muted">All completed Bills</div>
+          <div>
+            <span class="small-muted">Start</span>
+            <input type="date" id="billFilterStart" style="width:135px; padding:6px 8px;border-radius:7px;border:1px solid #dddce4;" oninput="onDateFilterChange()" />
+          </div>
+          <div>
+            <span class="small-muted">End</span>
+            <input type="date" id="billFilterEnd" style="width:135px; padding:6px 8px;border-radius:7px;border:1px solid #dddce4;" oninput="onDateFilterChange()" />
+          </div>
+          <input type="text" id="billFilterId" placeholder="Search Bill ID" style="padding:6px 8px;border-radius:7px;border:1px solid #dddce4;width:120px;" oninput="renderSummaryTable()" />
+          <button class="btn ghost" onclick="clearBillFilters()" style="padding:6px 13px;">Clear Filters</button>
+        </div>
+        <div id="billSummaryMsg" style="color:#c00;text-align:center;font-size:14px;"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bill ID's</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th class="right">Total</th>
+              <th class="right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTable"></tbody>
+          <tfoot>
+            <tr class="total-amount-row">
+              <td colspan="3"></td>
+              <td class="amount-cell" id="billTotalCell"></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div id="billsPagination" style="text-align:center;margin:14px auto 0 auto;"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="itemModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:80;">
+  <div style="width:96vw;max-width:420px;background:white;border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(11,78,175,0.08);">
+    <h3 id="modalTitle" style="margin:0 0 8px 0;">Add Item</h3>
+    <form id="itemForm" onsubmit="return saveModal(event);">
+      <div class="field">
+        <label class="small-muted">Item Name</label>
+        <input type="text" id="modalName" autocomplete="off" required />
+      </div>
+      <div class="field">
+        <label class="small-muted">Unit Price (₹)</label>
+        <input type="number" id="modalPrice" autocomplete="off" min="0" step="0.01" required />
+      </div>
+      <div class="field">
+        <label class="small-muted">GST (%)</label>
+        <input type="number" id="modalGst" autocomplete="off" min="0" step="0.01" required />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+      <span id="itemSaveMsg" class="small-muted" style="display:block;text-align:center;margin-top:12px;"></span>
+    </form>
+  </div>
+</div>
+<div id="invoiceModal">
+  <div id="invoiceModalContent"><button class="close" onclick="closeInvoiceModal()">×</button></div>
+</div>
+<script>
+  let itemPage = 1, billPage = 1;
+  const ITEMS_PER_PAGE = 10;
+
+  function $(id) {return document.getElementById(id);}
+  function money(n) {return "₹" + parseFloat(n).toFixed(2);}
+  let items = [], invoices = [], editIndex = null, currentInvoiceItems = [], currentInvoiceCustomer = "";
+
+  const SESSION_KEY = "retailclouds_session";
+  const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
+  let inactivityTimer = null;
+
+  function paginationButtons(current, totalPages, which) {
+    if (totalPages <= 1) return "";
+    let btns = [];
+    if (current > 1) btns.push(`<button class="btn ghost" onclick="goToPage('${which}',${current-1})">Prev</button>`);
+    for (let p = 1; p <= totalPages; ++p) {
+      btns.push(`<button class="btn ghost${p===current?' active':''}" onclick="goToPage('${which}',${p})">${p}</button>`);
+    }
+    if (current < totalPages) btns.push(`<button class="btn ghost" onclick="goToPage('${which}',${current+1})">Next</button>`);
+    return btns.join(" ");
+  }
+  function goToPage(which, p) {
+    if (which === "item") {
+      itemPage = p;
+      renderItemsTable();
+    } else if (which === "bill") {
+      billPage = p;
+      renderSummaryTable();
+    }
+  }
+
+  function saveLogo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = e => {
+      $("topLogo").src = e.target.result;
+      $("topLogo").style.display = "block";
+      localStorage.setItem("retailclouds_logo", e.target.result);
+    };
+    r.readAsDataURL(file);
+  }
+  function clearLogo() {
+    $("topLogo").src = "";
+    $("topLogo").style.display = "none";
+    $("logoUpload").value = "";
+    localStorage.removeItem("retailclouds_logo");
+  }
+  function loadSavedLogo() {
+    const logoData = localStorage.getItem("retailclouds_logo");
+    if (logoData) {
+      $("topLogo").src = logoData;
+      $("topLogo").style.display = "block";
+    } else {
+      $("topLogo").src = "";
+      $("topLogo").style.display = "none";
+    }
+  }
+  function resetInactivityTimer() {
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ loggedIn: true, expiry: Date.now() + SESSION_TIMEOUT_MS }));
+    inactivityTimer = setTimeout(onSessionTimeout, SESSION_TIMEOUT_MS);
+  }
+  function setSessionAndStart() {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ loggedIn: true, expiry: Date.now() + SESSION_TIMEOUT_MS }));
+    resetInactivityTimer();
+    registerActivityHandlers();
+  }
+  function registerActivityHandlers() {
+    ["click", "mousemove", "keypress", "touchstart"].forEach(evt => window.addEventListener(evt, resetInactivityTimer, true));
+  }
+  function removeActivityHandlers() {
+    ["click", "mousemove", "keypress", "touchstart"].forEach(evt => window.removeEventListener(evt, resetInactivityTimer, true));
+  }
+  function onSessionTimeout() {
+    clearSession();
+    removeActivityHandlers();
+    $("loginPage").style.display = "flex";
+    $("appContent").style.display = "none";
+    alert("Session timeout. Please login again.");
+  }
+  function checkSession() {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (session && session.loggedIn && session.expiry > Date.now()) {
+      $("loginPage").style.display = "none";
+      $("appContent").style.display = "block";
+      resetInactivityTimer();
+      registerActivityHandlers();
+      init();
+      loadSavedLogo();
+    } else {
+      clearSession();
+      $("loginPage").style.display = "flex";
+      $("appContent").style.display = "none";
+    }
+  }
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+  }
+  function logout() {
+    clearSession();
+    removeActivityHandlers();
+    $("loginPage").style.display = "flex";
+    $("appContent").style.display = "none";
+  }
+  function login(event) {
+    event.preventDefault();
+    const cid = $("customerId").value.trim(), uid = $("userId").value.trim(), pwd = $("password").value.trim();
+    const msg = $("loginMsg");
+    if ((cid === "0001" && uid === "venky@gmail.com" && pwd === "8989") || (cid === "0011" && uid === "venkat@gmail.com" && pwd === "1234")) {
+      msg.innerHTML = '<span class="login-success" style="color:green; text-align:center;">Login successfully.</span>';
+      setTimeout(() => {
+        $("loginPage").style.display = "none";
+        $("appContent").style.display = "block";
+        setSessionAndStart();
+        init();
+        loadSavedLogo();
+      }, 800);
+    } else {
+      msg.innerHTML = '<span class="login-error" style="color:red; text-align:center;">Invalid credentials. Please try again.</span>';
+    }
+    return false;
+  }
+  window.onload = checkSession;
+
+  function init() {
+    loadItemsFromLocal();
+    loadInvoicesFromLocal();
+    renderItemsTable();
+    updateTopTime();
+    setInterval(updateTopTime, 60000);
+  }
+  function updateTopTime() {
+    $("topTime").textContent = new Date().toLocaleString();
+  }
+  function show(page) {
+    resetInactivityTimer();
+    ["items", "billing", "summary"].forEach(p => {
+      $(p).style.display = p === page ? "block" : "none";
+      const navBtn = $("nav" + p.charAt(0).toUpperCase() + p.slice(1));
+      if (navBtn) navBtn.classList.toggle("active", p === page);
+      if (p === "billing" && p === page) showBillingUI();
+      if (p === "summary" && p === page) renderSummaryTable();
+      if (p === "items" && p === page) renderItemsTable();
+    });
+  }
+  function saveItemsToLocal() { localStorage.setItem("retailclouds_items", JSON.stringify(items)); }
+  function loadItemsFromLocal() { const d = localStorage.getItem("retailclouds_items"); items = d ? JSON.parse(d) : []; }
+  function saveInvoicesToLocal() { localStorage.setItem("retailclouds_invoices", JSON.stringify(invoices)); }
+  function loadInvoicesFromLocal() { const d = localStorage.getItem("retailclouds_invoices"); invoices = d ? JSON.parse(d) : []; }
+
+  function renderItemsTable() {
+    $("items").innerHTML = `
+      <h2 style="margin:0; text-align:center;">Items Management</h2>
+      <div class="small-muted">Add, edit, delete items with price & GST</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn" style="padding:8px 16px;" onclick="deleteSelectedItems()">Delete</button>
+          <span id="itemBulkAlert" class="alert-msg"></span>
+        </div>
+        <button class="btn" onclick="showAddItemModal()">+ Add New Item</button>
+      </div>
+      <table id="itemsTable" style="margin-top:14px">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllItems" onchange="toggleAllCheckboxes(this)"></th>
+            <th>Item Name</th>
+            <th>Unit Price (₹)</th>
+            <th>GST %</th>
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="itemsPagination" style="text-align:center;margin:14px auto 0 auto;"></div>
+    `;
+
+    const total = items.length, totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+    if (itemPage > totalPages) itemPage = totalPages || 1;
+    const start = (itemPage - 1) * ITEMS_PER_PAGE, end = start + ITEMS_PER_PAGE;
+    const pageItems = items.slice(start, end);
+
+    const tbody = $("items").querySelector("#itemsTable tbody");
+    tbody.innerHTML = "";
+    pageItems.forEach((it, idx) => {
+      const realIdx = start + idx;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><input type="checkbox" class="itemCheckbox" data-idx="${realIdx}"></td>
+        <td>${it.name}</td>
+        <td>₹${parseFloat(it.price).toFixed(2)}</td>
+        <td>${it.gst}%</td>
+        <td class="right">
+          <button class="btn ghost" onclick="editItem(${realIdx})">Edit</button>
+          <button class="btn" style="margin-left:8px" onclick="deleteItemSingle(${realIdx})">Delete</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    $("selectAllItems").checked = false;
+    $("itemsPagination").innerHTML = paginationButtons(itemPage, totalPages, "item");
+  }
+
+  function toggleAllCheckboxes(box) {
+    const cs = document.getElementsByClassName("itemCheckbox");
+    for (let c of cs) c.checked = box.checked;
+  }
+  function getCheckedItemIndexes() {
+    const cs = document.getElementsByClassName("itemCheckbox");
+    const sel = [];
+    for (let c of cs) if (c.checked) sel.push(parseInt(c.getAttribute("data-idx")));
+    return sel;
+  }
+  function deleteSelectedItems() {
+    const msg = $("itemBulkAlert");
+    msg.textContent = "";
+    const sel = getCheckedItemIndexes();
+    if (sel.length === 0) {
+      msg.textContent = "Please add atleast one item";
+      setTimeout(() => { msg.textContent = ""; }, 1500);
+      return;
+    }
+    sel.sort((a, b) => b - a).forEach(idx => items.splice(idx, 1));
+    saveItemsToLocal();
+    itemPage = 1;
+    renderItemsTable();
+    msg.textContent = "Items deleted!";
+    setTimeout(() => { msg.textContent = ""; }, 1000);
+  }
+  function deleteItemSingle(idx) {
+    if (confirm("Delete this item?")) {
+      items.splice(idx, 1);
+      saveItemsToLocal();
+      itemPage = 1;
+      renderItemsTable();
+    }
+  }
+  function showAddItemModal() {
+    editIndex = null;
+    $("modalTitle").textContent = "Add Item";
+    $("modalName").value = "";
+    $("modalPrice").value = "";
+    $("modalGst").value = "";
+    $("itemSaveMsg").textContent = "";
+    $("itemModal").style.display = "flex";
+  }
+  function closeModal() {
+    $("itemModal").style.display = "none";
+  }
+  function saveModal(event) {
+    if (event) event.preventDefault();
+    const name = $("modalName").value.trim();
+    const price = parseFloat($("modalPrice").value);
+    const gst = parseFloat($("modalGst").value);
+    if (!name || isNaN(price) || isNaN(gst)) {
+      alert("Please fill valid item data");
+      return false;
+    }
+    const item = { name, price, gst };
+    if (editIndex === null) {
+      items.push(item);
+    } else {
+      items[editIndex] = item;
+    }
+    saveItemsToLocal();
+    itemPage = 1;
+    renderItemsTable();
+    $("itemSaveMsg").textContent = "Item '" + name + "' saved!";
+    $("modalName").value = "";
+    $("modalPrice").value = "";
+    $("modalGst").value = "";
+    setTimeout(() => {
+      $("itemSaveMsg").textContent = "";
+      closeModal();
+    }, 1000);
+    return false;
+  }
+  function editItem(i) {
+    editIndex = i;
+    const it = items[i];
+    $("modalTitle").textContent = "Edit Item";
+    $("modalName").value = it.name;
+    $("modalPrice").value = it.price;
+    $("modalGst").value = it.gst;
+    $("itemSaveMsg").textContent = "";
+    $("itemModal").style.display = "flex";
+  }
+  function showBillingUI() {
+    $("billing").innerHTML = `
+      <h2 style="margin:0;text-align:center;">Create Invoice</h2>
+      <div class="small-muted">Add items to your invoice</div>
+      <div class="field"><label class="small-muted">Customer Name</label>
+        <input type="text" id="billingCustomer" placeholder="Enter customer name" value="${currentInvoiceCustomer}"></div>
+      <div class="field"><label class="small-muted">Search Item</label>
+        <input type="text" id="billingSearch" placeholder="Search items..." oninput="renderBillingItemOptions()"></div>
+      <div class="field"><label class="small-muted">Select Item</label>
+        <select id="billingSelectItem"></select></div>
+      <div class="field"><label class="small-muted">Quantity</label>
+        <input type="number" id="billingQty" value="1" min="1"></div>
+      <button class="btn" onclick="addBillingItem()">Add Item</button>
+      <div style="margin-top:12px;" id="billingInvoiceTable"></div>
+      <div style="margin-top:18px;display:flex;gap:12px;">
+        <button class="btn" onclick="finalizeInvoice()">Complete Bill</button>
+        <button class="btn ghost" onclick="resetInvoice()">Reset</button>
+      </div>
+    `;
+    renderBillingItemOptions();
+    renderInvoiceTable();
+  }
+  function renderBillingItemOptions() {
+    const select = $("billingSelectItem");
+    const searchVal = $("billingSearch") ? $("billingSearch").value.trim().toLowerCase() : "";
+    let filtered = items;
+    if (searchVal.length > 0) {
+      filtered = items.filter(it => it.name.toLowerCase().includes(searchVal) || ("" + it.price).includes(searchVal) || ("" + it.gst).includes(searchVal));
+    }
+    select.innerHTML = filtered.length === 0 ? `<option disabled>No items found</option>` : filtered.map(it => `<option value="${items.indexOf(it)}">${it.name} (₹${it.price}, GST ${it.gst}%)</option>`).join("");
+  }
+  function addBillingItem() {
+    const idx = parseInt($("billingSelectItem").value);
+    const qty = parseInt($("billingQty").value);
+    const customer = $("billingCustomer").value.trim();
+    if (isNaN(idx) || isNaN(qty) || qty <= 0) {
+      alert("Enter valid quantity.");
+      return;
+    }
+    if (!customer) {
+      alert("Enter customer name.");
+      return;
+    }
+    currentInvoiceCustomer = customer;
+    const it = items[idx];
+    const existingIdx = currentInvoiceItems.findIndex(x => x.idx === idx);
+    if (existingIdx !== -1) currentInvoiceItems[existingIdx].qty += qty;
+    else currentInvoiceItems.push({ idx, qty });
+    renderInvoiceTable();
+  }
+  function renderInvoiceTable() {
+    const div = $("billingInvoiceTable");
+    if (currentInvoiceItems.length === 0) {
+      div.innerHTML = "<div class='small-muted'>No items added.</div>";
+      return;
+    }
+    let total = 0, totalGst = 0;
+    const rows = currentInvoiceItems.map(x => {
+      const it = items[x.idx];
+      const amt = it.price * x.qty;
+      const gstAmt = (amt * it.gst) / 100;
+      total += amt;
+      totalGst += gstAmt;
+      return `<tr><td>${it.name}</td><td>${x.qty}</td><td>₹${amt.toFixed(2)}</td><td>${it.gst}%</td><td>₹${gstAmt.toFixed(2)}</td><td class="right"><button class="btn ghost" onclick="removeBillingItem(${x.idx})">Remove</button></td></tr>`;
+    }).join("");
+    div.innerHTML = `<table style="margin-top:8px;"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th>GST%</th><th>GST Amt</th><th class="right">Actions</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="2"></td><td colspan="2" class="right">Total</td><td>₹${total.toFixed(2)}</td><td></td></tr><tr><td colspan="2"></td><td colspan="2" class="right">Total GST</td><td>₹${totalGst.toFixed(2)}</td><td></td></tr><tr style="font-weight:600;"><td colspan="2"></td><td colspan="2" class="right">Grand Total</td><td>₹${(total + totalGst).toFixed(2)}</td><td></td></tr></tfoot></table>`;
+  }
+  function removeBillingItem(idx) {
+    currentInvoiceItems = currentInvoiceItems.filter(x => x.idx !== idx);
+    renderInvoiceTable();
+  }
+  function finalizeInvoice() {
+    if (!currentInvoiceCustomer || currentInvoiceItems.length === 0) {
+      alert("Enter customer and items.");
+      return;
+    }
+    let total = 0, totalGst = 0;
+    currentInvoiceItems.forEach(x => {
+      const it = items[x.idx];
+      total += it.price * x.qty;
+      totalGst += (it.price * x.qty * it.gst) / 100;
+    });
+    invoices.push({
+      number: invoices.length ? Math.max(...invoices.map(inv => inv.number)) + 1 : 1,
+      date: (() => {
+        const d = new Date();
+        let dd = "" + d.getDate(), mm = "" + (d.getMonth() + 1), y = d.getFullYear();
+        if (dd.length < 2) dd = "0" + dd;
+        if (mm.length < 2) mm = "0" + mm;
+        return dd + "/" + mm + "/" + y;
+      })(),
+      customer: currentInvoiceCustomer,
+      total: (total + totalGst).toFixed(2),
+      items: JSON.parse(JSON.stringify(currentInvoiceItems))
+    });
+    saveInvoicesToLocal();
+    resetInvoice();
+    billPage = 1;
+    show("summary");
+    renderSummaryTable();
+  }
+  function resetInvoice() {
+    currentInvoiceItems = [];
+    currentInvoiceCustomer = "";
+    showBillingUI();
+  }
+  function parseDateFromPicker(val) {
+    if (!val) return null;
+    const [y, m, d] = val.split("-");
+    return new Date(+y, +m - 1, +d);
+  }
+  function parseBillDate(str) {
+    const [dd, mm, yyyy] = str.split("/");
+    return new Date(+yyyy, +mm - 1, +dd);
+  }
+  function onDateFilterChange() {
+    const start = $("billFilterStart").value;
+    const end = $("billFilterEnd").value;
+    const msg = $("billSummaryMsg"); msg.textContent = "";
+    if (start && end && parseDateFromPicker(end) < parseDateFromPicker(start)) {
+      msg.textContent = "End date cannot be before Start date.";
+      $("billTotalCell").textContent = "₹0.00";
+      $("summaryTable").innerHTML = "";
+      return;
+    }
+    billPage = 1;
+    renderSummaryTable();
+  }
+  function renderSummaryTable() {
+    const tbody = $("summaryTable");
+    const startVal = $("billFilterStart").value;
+    const endVal = $("billFilterEnd").value;
+    const searchId = $("billFilterId").value.trim();
+    let filtered = invoices;
+    if (startVal) {
+      const s = parseDateFromPicker(startVal);
+      filtered = filtered.filter(inv => parseBillDate(inv.date) >= s);
+    }
+    if (endVal) {
+      const e = parseDateFromPicker(endVal);
+      filtered = filtered.filter(inv => parseBillDate(inv.date) <= e);
+    }
+    if (searchId) filtered = filtered.filter(inv => String(inv.number).includes(searchId));
+    const total = filtered.length, totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+    if (billPage > totalPages) billPage = totalPages || 1;
+    const start = (billPage - 1) * ITEMS_PER_PAGE, end = start + ITEMS_PER_PAGE;
+    const pageBills = filtered.slice(start, end);
+    if (pageBills.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#911;">No bills found for given filter/search</td></tr>`;
+      $("billTotalCell").textContent = "₹0.00";
+      $("billsPagination").innerHTML = "";
+      return;
+    }
+    tbody.innerHTML = pageBills.map(inv =>
+      `<tr>
+        <td>${inv.number}</td>
+        <td>${inv.date}</td>
+        <td>${inv.customer}</td>
+        <td class="amount-cell">₹${inv.total}</td>
+        <td class="right">
+          <button class="btn ghost" onclick="viewInvoice(${invoices.indexOf(inv)})">View</button>
+          <button class="btn" onclick="printInvoice(${invoices.indexOf(inv)})">Print</button>
+        </td>
+      </tr>`
+    ).join('');
+    let totalAmount = pageBills.reduce((acc, b) => acc + parseFloat(b.total || 0), 0);
+    $("billTotalCell").textContent = "₹" + totalAmount.toFixed(2);
+    $("billsPagination").innerHTML = paginationButtons(billPage, totalPages, "bill");
+  }
+  function clearBillFilters() {
+    $("billFilterStart").value = "";
+    $("billFilterEnd").value = "";
+    $("billFilterId").value = "";
+    $("billSummaryMsg").textContent = "";
+    billPage = 1;
+    renderSummaryTable();
+  }
+  function printInvoice(idx) {
+  const inv = invoices[idx];
+  // Construct the bill HTML content
+  let billHtml = `
+    <div id="bill-section" style="font-family:monospace; font-size:12px; width:80mm; margin:0 auto;">
+      <div style="text-align:center; font-weight:bold; font-size:14px;">RETAIL CLOUDS</div>
+      <div style="text-align:center;">Professional Billing Receipt</div>
+      <div>Bill ID: ${inv.number}</div>
+      <div>Date: ${inv.date}</div>
+      <div>Customer: ${inv.customer}</div>
+      <hr>
+      <table style="width:100%; font-size:12px;">
+        <thead>
+          <tr>
+            <th style="text-align:left;">Item</th>
+            <th style="text-align:center;">Qty</th>
+            <th style="text-align:right;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${inv.items.map(it => {
+            const item = items[it.idx];
+            const amt = item.price * it.qty;
+            const gstAmt = (amt * item.gst) / 100;
+            return `
+              <tr>
+                <td>${item.name}</td>
+                <td style="text-align:center;">${it.qty}</td>
+                <td style="text-align:right;">₹${amt.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="text-align:right;">GST ${item.gst}%</td>
+                <td style="text-align:right;">₹${gstAmt.toFixed(2)}</td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <hr>
+      <div style="display:flex; justify-content:space-between;">
+        <div>Total</div>
+        <div>₹${inv.items.reduce((acc, it) => acc + items[it.idx].price * it.qty, 0).toFixed(2)}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div>Total GST</div>
+        <div>₹${inv.items.reduce((acc, it) => acc + (items[it.idx].price * it.qty * items[it.idx].gst / 100), 0).toFixed(2)}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-weight:bold;">
+        <div>Grand Total</div>
+        <div>₹${inv.total}</div>
+      </div>
+      <div style="text-align:center; margin-top:10px;">** Thank You! Visit Again **</div>
+    </div>
+  `;
+
+  // Create a temporary div for html2pdf
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = billHtml;
+  document.body.appendChild(tempDiv);
+
+  html2pdf()
+    .set({
+      margin: 6,
+      filename: `Invoice_${inv.number}.pdf`,
+      jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'},
+      html2canvas: {scale: 2}
+    })
+    .from(tempDiv)
+    .save()
+    .then(() => {
+      document.body.removeChild(tempDiv);
+    });
+}
+function viewInvoice(idx) {
+    const inv = invoices[idx];
+    let html = `<h2 style="margin-top:0;margin-bottom:2px;">Bill ID_${inv.number}</h2>
+    <div class="small-muted" style="margin-bottom:8px;">${inv.date}, Customer: ${inv.customer}</div>
+    <table style="margin-top:8px;width:100%;">
+      <thead><tr><th>Item</th><th>Qty</th><th>Amount</th><th>GST%</th><th>GST Amt</th></tr></thead><tbody>`;
+    let total = 0, totalGst = 0;
+    inv.items.forEach(it => {
+      const item = items[it.idx],
+        amt = item.price * it.qty,
+        gstAmt = (amt * item.gst) / 100;
+      total += amt;
+      totalGst += gstAmt;
+      html += `<tr><td>${item.name}</td><td>${it.qty}</td><td>₹${amt.toFixed(2)}</td><td>${item.gst}%</td><td>₹${gstAmt.toFixed(2)}</td></tr>`;
+    });
+    html += `</tbody>
+      <tfoot>
+        <tr><td colspan="2"></td><td colspan="2" class="right">Total</td><td>₹${total.toFixed(2)}</td></tr>
+        <tr><td colspan="2"></td><td colspan="2" class="right">Total GST</td><td>₹${totalGst.toFixed(2)}</td></tr>
+        <tr style="font-weight:600;"><td colspan="2"></td><td colspan="2" class="right">Grand Total</td><td>₹${(total + totalGst).toFixed(2)}</td></tr>
+      </tfoot>
+    </table>`;
+    $("invoiceModalContent").innerHTML = `<button class="close" onclick="closeInvoiceModal()">×</button>${html}`;
+    $("invoiceModal").style.display = "flex";
+  }
+  function closeInvoiceModal() {
+    $("invoiceModal").style.display = "none";
+    $("invoiceModalContent").innerHTML = `<button class="close" onclick="closeInvoiceModal()">×</button>`;
+  }
+  function downloadPDF() {
+  const element = document.getElementById('bill-section');
+  html2pdf().from(element).save('Invoice.pdf');
+}
+</script>
+</body>
+</html>
